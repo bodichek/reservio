@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Správa rezervací - Padel Courts{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <h2 class="mb-2 mb-md-0"><i class="fas fa-users-cog me-2"></i>Správa rezervací</h2>
+    <div class="btn-group">
+        <a href="{% url 'admin_courts' %}" class="btn btn-outline-primary">
+            <i class="fas fa-th-large me-1"></i>Kurty
+        </a>
+        <a href="{% url 'weekly_view' %}" class="btn btn-outline-info">
+            <i class="fas fa-calendar me-1"></i>Přehled
+        </a>
+        <a href="/admin/" class="btn btn-outline-secondary">
+            <i class="fas fa-cog me-1"></i>Django Admin
+        </a>
+    </div>
+</div>
+
+{% if reservations %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Všechny rezervace ({{ total_count }} celkem)</h6>
+            <small class="text-muted">Strana {{ reservations.number }} z {{ reservations.paginator.num_pages }}</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Uživatel</th>
+                            <th>Kurt</th>
+                            <th>Datum</th>
+                            <th>Čas</th>
+                            <th>Délka</th>
+                            <th>Vytvořeno</th>
+                            <th class="text-end">Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in reservations %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-user-circle me-2 text-muted"></i>
+                                        <div>
+                                            <strong>{{ reservation.user.get_full_name|default:reservation.user.username }}</strong>
+                                            {% if reservation.user.email %}
+                                                <br><small class="text-muted">{{ reservation.user.email }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>{{ reservation.court.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="fw-bold">{{ reservation.date|date:"j. n. Y" }}</span>
+                                    <br><small class="text-muted">{{ reservation.date|date:"D" }}</small>
+                                </td>
+                                <td>
+                                    <span class="fw-bold">{{ reservation.start_time|time:"H:i" }}</span>
+                                    <br><small class="text-muted">do {{ reservation.end_time_as_datetime|time:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">{{ reservation.get_duration_hours_display }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ reservation.created_at|date:"j.n. H:i" }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'admin_cancel_reservation' reservation.id %}"
+                                       class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>Zrušit
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if reservations.has_other_pages %}
+        <div class="card-footer">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if reservations.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">&laquo; První</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reservations.previous_page_number }}">Předchozí</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in reservations.paginator.page_range %}
+                        {% if reservations.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > reservations.number|add:'-3' and num < reservations.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if reservations.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reservations.next_page_number }}">Další</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ reservations.paginator.num_pages }}">Poslední &raquo;</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <div class="card">
+            <div class="card-body">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h4>Žádné rezervace</h4>
+                <p class="text-muted">Zatím nebyly provedeny žádné rezervace.</p>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="fas fa-bolt me-1"></i>Rychlé akce</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'weekly_view' %}" class="btn btn-outline-info">
+                        <i class="fas fa-calendar me-1"></i>Týdenní přehled
+                    </a>
+                    <a href="{% url 'admin_courts' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-th-large me-1"></i>Správa kurtů
+                    </a>
+                    <a href="/admin/auth/user/" class="btn btn-outline-secondary">
+                        <i class="fas fa-users me-1"></i>Uživatelé
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-success">
+                        <i class="fas fa-home me-1"></i>Domů
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

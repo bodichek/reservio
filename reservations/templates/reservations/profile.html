@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil - Padel Courts{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <!-- Profile Card -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Profil</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-user-circle fa-5x text-secondary"></i>
+                </div>
+                <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                <p><i class="fas fa-envelope me-2"></i>{{ user.email }}</p>
+                <hr>
+                <div class="d-flex justify-content-around text-center">
+                    <div>
+                        <h5 class="mb-0">{{ total_reservations }}</h5>
+                        <small class="text-muted">Celkem rezervací</small>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ upcoming_count }}</h5>
+                        <small class="text-muted">Nadcházejících</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- Edit Profile Form -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Upravit profil</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'profile' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_profile">
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">Jméno</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name"
+                                   value="{{ user.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">Příjmení</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name"
+                                   value="{{ user.last_name }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ user.email }}" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Uložit změny
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password Form -->
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-key me-2"></i>Změna hesla</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'profile' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Současné heslo</label>
+                        <input type="password" class="form-control" id="current_password"
+                               name="current_password" required>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="new_password" class="form-label">Nové heslo</label>
+                            <input type="password" class="form-control" id="new_password"
+                                   name="new_password" required minlength="8">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">Potvrzení nového hesla</label>
+                            <input type="password" class="form-control" id="confirm_password"
+                                   name="confirm_password" required minlength="8">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key me-1"></i>Změnit heslo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reservations -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Poslední rezervace</h5>
+    </div>
+    <div class="card-body">
+        {% if recent_reservations %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Datum</th>
+                        <th>Čas</th>
+                        <th>Kurt</th>
+                        <th>Délka</th>
+                        <th>Stav</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in recent_reservations %}
+                    <tr>
+                        <td>{{ reservation.date|date:"j. n. Y" }}</td>
+                        <td>{{ reservation.start_time|time:"H:i" }}</td>
+                        <td>{{ reservation.court.name }}</td>
+                        <td>{{ reservation.get_duration_hours_display }}</td>
+                        <td>
+                            {% if reservation.is_upcoming %}
+                                <span class="badge bg-success">Nadcházející</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Uplynulá</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">Zatím žádné rezervace.</p>
+        {% endif %}
+    </div>
+    {% if recent_reservations %}
+    <div class="card-footer">
+        <a href="{% url 'my_reservations' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-list me-1"></i>Zobrazit všechny rezervace
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}O aplikaci - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <div class="w-20 h-20 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-info-circle text-3xl"></i>
+        </div>
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">O aplikaci</h1>
+        <p class="text-xl text-gray-500">{{ brand_name|default:"Reservio" }} - Moderní rezervační systém</p>
+    </div>
+
+    <!-- Content -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12">
+        <div class="prose prose-lg max-w-none">
+            <p class="text-lg text-gray-700 leading-relaxed mb-6">
+                {{ brand_name|default:"Reservio" }} je moderní webová aplikace pro online rezervaci sportovních kurtů.
+                Umožňuje rychlou a jednoduchou správu rezervací bez nutnosti telefonického kontaktu.
+            </p>
+
+            <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4 flex items-center">
+                <i class="fas fa-star text-brand-500 mr-3"></i>
+                Klíčové funkce
+            </h2>
+            <ul class="space-y-3 text-gray-700">
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span>Online rezervace 24/7 z pohodlí domova</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span>Přehledný týdenní kalendář s dostupností</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span>Správa vlastních rezervací - úprava i rušení</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span>Responzivní design pro mobilní zařízení</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                    <span>Automatická kontrola dostupnosti v reálném čase</span>
+                </li>
+            </ul>
+
+            <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4 flex items-center">
+                <i class="fas fa-code text-brand-500 mr-3"></i>
+                Technologie
+            </h2>
+            <p class="text-gray-700 mb-4">
+                Aplikace je postavena na moderních technologiích:
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">Django</span>
+                <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">Python</span>
+                <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">Tailwind CSS</span>
+                <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">Alpine.js</span>
+                <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">HTMX</span>
+            </div>
+
+            <div class="mt-12 p-6 rounded-xl bg-gray-50 border border-gray-200">
+                <p class="text-gray-600 text-center">
+                    <i class="fas fa-user-graduate mr-2"></i>
+                    Vyvinuto jako studentský projekt
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back link -->
+    <div class="mt-8 text-center">
+        <a href="{% url 'home' %}" class="text-gray-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Zpět na úvodní stránku
+        </a>
+    </div>
+</div>
+{% endblock %}

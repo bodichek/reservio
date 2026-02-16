@@ -1,0 +1,161 @@
+{% extends 'base_modern.html' %}
+{% load dict_extras %}
+
+{% block title %}Týdenní přehled - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .slot-available {
+        cursor: pointer;
+    }
+    .slot-available:hover {
+        transform: scale(1.05);
+    }
+    /* Custom tooltip styles */
+    [x-tooltip] {
+        position: relative;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Týdenní přehled</h1>
+        <p class="text-gray-500 mt-1">Týden od {{ week_start|date:"j. n. Y" }}</p>
+    </div>
+    {% if user.is_authenticated %}
+    <a href="{% url 'make_reservation' %}"
+       class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-smooth shadow-lg shadow-brand-500/25">
+        <i class="fas fa-plus mr-2"></i>
+        Rezervovat kurt
+    </a>
+    {% endif %}
+</div>
+
+<!-- Legend and Week Navigation -->
+<div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-medium text-gray-700">Vysvětlivky:</span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm">
+                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                Volno
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm">
+                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                Obsazeno
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm ring-2 ring-brand-500">
+                <span class="w-2 h-2 rounded-full bg-brand-500 mr-2"></span>
+                Dnes
+            </span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="?week_offset={{ previous_week_offset }}"
+               class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-smooth text-sm font-medium">
+                <i class="fas fa-chevron-left mr-1"></i>
+                <span class="hidden sm:inline">Předchozí</span>
+            </a>
+            <a href="?week_offset=0"
+               class="px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-smooth text-sm font-medium">
+                Dnes
+            </a>
+            <a href="?week_offset={{ next_week_offset }}"
+               class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-smooth text-sm font-medium">
+                <span class="hidden sm:inline">Další</span>
+                <i class="fas fa-chevron-right ml-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Courts -->
+{% for court in courts %}
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-6">
+    <!-- Court Header -->
+    <div class="bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-xl font-bold text-white flex items-center">
+                <i class="fas fa-table-tennis mr-3"></i>
+                {{ court.name }}
+            </h2>
+            {% if court.description %}
+            <p class="text-white/80 text-sm">{{ court.description }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Schedule Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px]">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-200">
+                    <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600 w-20">Čas</th>
+                    {% for date in week_dates %}
+                    <th class="py-3 px-2 text-center {% if date == today %}bg-brand-50 border-x-2 border-brand-500{% endif %}">
+                        <div class="text-sm font-semibold {% if date == today %}text-brand-700{% else %}text-gray-700{% endif %}">
+                            {{ date|date:"D" }}
+                        </div>
+                        <div class="text-xs {% if date == today %}text-brand-600{% else %}text-gray-500{% endif %}">
+                            {{ date|date:"j.n." }}
+                        </div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for time_slot in time_slots %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-2 px-4 text-sm font-medium text-gray-700 bg-gray-50">
+                        {{ time_slot|time:"H:i" }}
+                    </td>
+                    {% for date in week_dates %}
+                    {% with slot=availability_grid|get_item:court|get_item:date|get_item:time_slot %}
+                    <td class="py-1 px-1 text-center {% if date == today %}bg-brand-50/50 border-x-2 border-brand-500{% endif %}">
+                        {% if slot.is_booked %}
+                        <div class="mx-auto w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center"
+                             title="Rezervováno: {{ slot.reservation.user.first_name|default:slot.reservation.user.username }}">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        {% else %}
+                        <a href="{% url 'make_reservation' %}?court={{ court.id }}&date={{ date|date:'Y-m-d' }}&time={{ time_slot|time:'H:i' }}"
+                           class="mx-auto w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center slot-available hover:bg-green-200 transition-smooth"
+                           title="Klikněte pro rezervaci">
+                            <i class="fas fa-check"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                    {% endwith %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Guest CTA -->
+{% if not user.is_authenticated %}
+<div class="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-8 text-center text-white">
+    <h2 class="text-2xl font-bold mb-3">Chcete si rezervovat kurt?</h2>
+    <p class="text-white/80 mb-6 max-w-md mx-auto">
+        Zaregistrujte se zdarma nebo se přihlaste pro vytvoření rezervace.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="{% url 'register' %}"
+           class="px-6 py-3 rounded-xl bg-white text-brand-600 font-semibold hover:bg-brand-50 transition-smooth">
+            <i class="fas fa-user-plus mr-2"></i>
+            Registrovat se
+        </a>
+        <a href="{% url 'login' %}"
+           class="px-6 py-3 rounded-xl bg-white/20 text-white font-semibold hover:bg-white/30 transition-smooth">
+            <i class="fas fa-sign-in-alt mr-2"></i>
+            Přihlásit se
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}Správa rezervací - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Správa rezervací</h1>
+        <p class="text-gray-500 mt-1">Přehled všech rezervací v systému</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a href="{% url 'admin_courts' %}"
+           class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-smooth">
+            <i class="fas fa-th-large mr-2"></i>Kurty
+        </a>
+        <a href="{% url 'weekly_view' %}"
+           class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-smooth">
+            <i class="fas fa-calendar mr-2"></i>Přehled
+        </a>
+        <a href="/admin/"
+           class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-smooth">
+            <i class="fas fa-cog mr-2"></i>Django Admin
+        </a>
+    </div>
+</div>
+
+{% if reservations %}
+<!-- Reservations Table -->
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <h2 class="font-semibold text-gray-900">Všechny rezervace ({{ total_count }} celkem)</h2>
+        <span class="text-sm text-gray-500">Strana {{ reservations.number }} z {{ reservations.paginator.num_pages }}</span>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-900 text-white">
+                <tr>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Uživatel</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Kurt</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Datum</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Čas</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Délka</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Vytvořeno</th>
+                    <th class="text-right py-3 px-6 text-sm font-semibold">Akce</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-4 px-6">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                <i class="fas fa-user text-gray-500"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-900">{{ reservation.user.get_full_name|default:reservation.user.username }}</div>
+                                {% if reservation.user.email %}
+                                <div class="text-sm text-gray-500">{{ reservation.user.email }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 font-medium text-gray-900">{{ reservation.court.name }}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-medium text-gray-900">{{ reservation.date|date:"j. n. Y" }}</div>
+                        <div class="text-sm text-gray-500">{{ reservation.date|date:"D" }}</div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="font-medium text-gray-900">{{ reservation.start_time|time:"H:i" }}</div>
+                        <div class="text-sm text-gray-500">do {{ reservation.end_time_as_datetime|time:"H:i" }}</div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                            {{ reservation.get_duration_hours_display }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6 text-sm text-gray-500">{{ reservation.created_at|date:"j.n. H:i" }}</td>
+                    <td class="py-4 px-6 text-right">
+                        <a href="{% url 'admin_cancel_reservation' reservation.id %}"
+                           class="px-4 py-2 rounded-lg border border-red-300 text-red-600 text-sm font-medium hover:bg-red-50 transition-smooth">
+                            <i class="fas fa-trash mr-1"></i>Zrušit
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if reservations.has_other_pages %}
+    <div class="px-6 py-4 border-t border-gray-200">
+        <nav class="flex items-center justify-center gap-2">
+            {% if reservations.has_previous %}
+            <a href="?page=1" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+            <a href="?page={{ reservations.previous_page_number }}" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">
+                <i class="fas fa-angle-left"></i>
+            </a>
+            {% endif %}
+
+            {% for num in reservations.paginator.page_range %}
+            {% if reservations.number == num %}
+            <span class="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium">{{ num }}</span>
+            {% elif num > reservations.number|add:'-3' and num < reservations.number|add:'3' %}
+            <a href="?page={{ num }}" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">{{ num }}</a>
+            {% endif %}
+            {% endfor %}
+
+            {% if reservations.has_next %}
+            <a href="?page={{ reservations.next_page_number }}" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">
+                <i class="fas fa-angle-right"></i>
+            </a>
+            <a href="?page={{ reservations.paginator.num_pages }}" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="bg-white rounded-2xl shadow-lg p-12 text-center">
+    <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
+    </div>
+    <h3 class="font-medium text-gray-900 mb-2">Žádné rezervace</h3>
+    <p class="text-gray-500">Zatím nebyly provedeny žádné rezervace.</p>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="mt-8 p-6 bg-gray-50 rounded-2xl">
+    <h3 class="font-semibold text-gray-900 mb-4 flex items-center">
+        <i class="fas fa-bolt text-brand-500 mr-2"></i>
+        Rychlé akce
+    </h3>
+    <div class="flex flex-wrap gap-3">
+        <a href="{% url 'weekly_view' %}"
+           class="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:border-brand-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-calendar mr-2"></i>Týdenní přehled
+        </a>
+        <a href="{% url 'admin_courts' %}"
+           class="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:border-brand-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-th-large mr-2"></i>Správa kurtů
+        </a>
+        <a href="/admin/auth/user/"
+           class="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:border-brand-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-users mr-2"></i>Uživatelé
+        </a>
+        <a href="{% url 'home' %}"
+           class="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-medium hover:border-brand-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-home mr-2"></i>Domů
+        </a>
+    </div>
+</div>
+{% endblock %}

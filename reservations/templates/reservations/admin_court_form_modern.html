@@ -1,0 +1,97 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}{{ title }} - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="{% url 'admin_courts' %}" class="inline-flex items-center text-gray-500 hover:text-brand-600 transition-smooth mb-4">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Zpět na správu kurtů
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900">{{ title }}</h1>
+        <p class="text-gray-500 mt-1">
+            {% if action == 'create' %}Vytvořte nový kurt pro rezervace{% else %}Upravte detaily kurtu{% endif %}
+        </p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-4">
+            <h2 class="text-lg font-semibold text-white flex items-center">
+                <i class="fas fa-{% if action == 'create' %}plus{% else %}edit{% endif %} mr-2"></i>
+                {% if action == 'create' %}Nový kurt{% else %}Upravit kurt{% endif %}
+            </h2>
+        </div>
+
+        <div class="p-6 md:p-8">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Name -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        Název kurtu <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="fas fa-table-tennis text-gray-400"></i>
+                        </div>
+                        <input type="text"
+                               id="name"
+                               name="name"
+                               value="{{ court.name|default:'' }}"
+                               class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none"
+                               placeholder="Např. Kurt 1, Hlavní kurt..."
+                               required
+                               maxlength="100">
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                        Popis
+                    </label>
+                    <textarea id="description"
+                              name="description"
+                              rows="3"
+                              class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none resize-none"
+                              placeholder="Krátký popis kurtu (vybavení, povrch, osvětlení...)">{{ court.description|default:'' }}</textarea>
+                    <p class="mt-1 text-sm text-gray-500">Krátký popis kurtu (vybavení, povrch, osvětlení...)</p>
+                </div>
+
+                <!-- Active checkbox -->
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input type="checkbox"
+                               id="is_active"
+                               name="is_active"
+                               {% if action == 'create' or court.is_active %}checked{% endif %}
+                               class="w-5 h-5 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                    </div>
+                    <div class="ml-3">
+                        <label for="is_active" class="font-medium text-gray-900">Aktivní</label>
+                        <p class="text-sm text-gray-500">Kurt je dostupný pro rezervace</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-4 border-t">
+                    <a href="{% url 'admin_courts' %}"
+                       class="py-3 px-6 rounded-xl border border-gray-300 text-gray-700 font-semibold text-center hover:bg-gray-50 transition-smooth">
+                        <i class="fas fa-times mr-2"></i>
+                        Zrušit
+                    </a>
+                    <button type="submit"
+                            class="py-3 px-8 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 focus:ring-4 focus:ring-brand-500/30 transition-smooth">
+                        <i class="fas fa-save mr-2"></i>
+                        {% if action == 'create' %}Vytvořit kurt{% else %}Uložit změny{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

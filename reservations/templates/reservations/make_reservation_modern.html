@@ -1,0 +1,250 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}Nová rezervace - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Nová rezervace</h1>
+        <p class="text-gray-500 mt-2">Vyberte kurt, datum a čas pro vaši rezervaci</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden" x-data="reservationForm()">
+        <div class="p-6 md:p-8">
+            <form method="post" id="reservationForm" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Non-field errors -->
+                {% if form.non_field_errors %}
+                <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                    <div class="flex items-start">
+                        <i class="fas fa-exclamation-circle mt-0.5 mr-3"></i>
+                        <div>
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Court & Date -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Court -->
+                    <div>
+                        <label for="id_court" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-table-tennis text-brand-500 mr-1"></i>
+                            Kurt
+                        </label>
+                        <select name="court"
+                                id="id_court"
+                                x-model="court"
+                                @change="checkAvailability()"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5rem] bg-[right_0.5rem_center] bg-no-repeat">
+                            <option value="">Vyberte kurt</option>
+                            {% for court in form.court.field.queryset %}
+                            <option value="{{ court.id }}" {% if form.court.value == court.id|stringformat:"s" %}selected{% endif %}>{{ court.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.court.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.court.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Date -->
+                    <div>
+                        <label for="id_date" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-calendar text-brand-500 mr-1"></i>
+                            Datum
+                        </label>
+                        <input type="date"
+                               name="date"
+                               id="id_date"
+                               x-model="date"
+                               @change="checkAvailability()"
+                               :min="today"
+                               value="{{ form.date.value|date:'Y-m-d' }}"
+                               class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none">
+                        {% if form.date.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.date.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Time & Duration -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Start time -->
+                    <div>
+                        <label for="id_start_time" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-clock text-brand-500 mr-1"></i>
+                            Začátek
+                        </label>
+                        <select name="start_time"
+                                id="id_start_time"
+                                x-model="startTime"
+                                @change="checkAvailability()"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5rem] bg-[right_0.5rem_center] bg-no-repeat">
+                            {% for value, label in form.start_time.field.choices %}
+                            <option value="{{ value }}" {% if form.start_time.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.start_time.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.start_time.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Duration -->
+                    <div>
+                        <label for="id_duration_hours" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-hourglass-half text-brand-500 mr-1"></i>
+                            Délka
+                        </label>
+                        <select name="duration_hours"
+                                id="id_duration_hours"
+                                x-model="duration"
+                                @change="checkAvailability()"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5rem] bg-[right_0.5rem_center] bg-no-repeat">
+                            {% for value, label in form.duration_hours.field.choices %}
+                            <option value="{{ value }}" {% if form.duration_hours.value == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.duration_hours.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.duration_hours.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Availability Status -->
+                <div x-show="statusVisible"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 translate-y-1"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     class="p-4 rounded-xl"
+                     :class="{
+                         'bg-gray-100 text-gray-700': status === 'loading',
+                         'bg-green-50 border border-green-200 text-green-700': status === 'available',
+                         'bg-red-50 border border-red-200 text-red-700': status === 'unavailable',
+                         'bg-yellow-50 border border-yellow-200 text-yellow-700': status === 'error'
+                     }">
+                    <div class="flex items-center">
+                        <template x-if="status === 'loading'">
+                            <i class="fas fa-spinner fa-spin mr-3"></i>
+                        </template>
+                        <template x-if="status === 'available'">
+                            <i class="fas fa-check-circle mr-3"></i>
+                        </template>
+                        <template x-if="status === 'unavailable'">
+                            <i class="fas fa-times-circle mr-3"></i>
+                        </template>
+                        <template x-if="status === 'error'">
+                            <i class="fas fa-exclamation-triangle mr-3"></i>
+                        </template>
+                        <span x-text="statusMessage"></span>
+                    </div>
+                </div>
+
+                <!-- Info box -->
+                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-blue-500 mt-0.5 mr-3"></i>
+                        <div class="text-sm text-blue-700">
+                            <p class="font-medium mb-1">Informace o rezervaci</p>
+                            <ul class="space-y-1 text-blue-600">
+                                <li>Kurty jsou dostupné od 9:00 do 20:00</li>
+                                <li>Délka rezervace: 30 minut až 2 hodiny</li>
+                                <li>Dostupnost se kontroluje automaticky</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-4">
+                    <div class="flex gap-3">
+                        <a href="{% url 'weekly_view' %}"
+                           class="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-smooth text-center">
+                            <i class="fas fa-calendar mr-2"></i>Přehled
+                        </a>
+                        <a href="{% url 'my_reservations' %}"
+                           class="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-smooth text-center">
+                            <i class="fas fa-list mr-2"></i>Moje rezervace
+                        </a>
+                    </div>
+                    <button type="submit"
+                            :disabled="status === 'unavailable' || status === 'loading'"
+                            :class="{ 'opacity-50 cursor-not-allowed': status === 'unavailable' || status === 'loading' }"
+                            class="px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 focus:ring-4 focus:ring-brand-500/30 transition-smooth">
+                        <i class="fas fa-calendar-plus mr-2"></i>Rezervovat
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function reservationForm() {
+    return {
+        court: '{{ form.court.value|default:"" }}',
+        date: '{{ form.date.value|date:"Y-m-d"|default:"" }}',
+        startTime: '{{ form.start_time.value|default:"" }}',
+        duration: '{{ form.duration_hours.value|default:"1.0" }}',
+        status: '',
+        statusMessage: '',
+        statusVisible: false,
+        debounceTimer: null,
+        today: new Date().toISOString().split('T')[0],
+
+        checkAvailability() {
+            clearTimeout(this.debounceTimer);
+            this.debounceTimer = setTimeout(() => this.doCheck(), 400);
+        },
+
+        doCheck() {
+            if (!this.court || !this.date || !this.startTime || !this.duration) {
+                this.statusVisible = false;
+                return;
+            }
+
+            this.status = 'loading';
+            this.statusMessage = 'Kontroluji dostupnost...';
+            this.statusVisible = true;
+
+            fetch(`/check-availability/?court=${this.court}&date=${this.date}&time=${this.startTime}&duration=${this.duration}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.available) {
+                        this.status = 'available';
+                        this.statusMessage = data.message;
+                    } else {
+                        this.status = 'unavailable';
+                        this.statusMessage = data.message;
+                    }
+                })
+                .catch(() => {
+                    this.status = 'error';
+                    this.statusMessage = 'Chyba při kontrole dostupnosti.';
+                });
+        },
+
+        init() {
+            if (this.court && this.date && this.startTime && this.duration) {
+                this.doCheck();
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

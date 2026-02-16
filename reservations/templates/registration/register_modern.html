@@ -1,0 +1,207 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}Registrace - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-12">
+    <div class="w-full max-w-lg">
+        <!-- Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-brand-600 to-brand-700 px-8 py-6 text-center">
+                <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-plus text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Vytvořit účet</h1>
+                <p class="text-white/80 mt-1">Zaregistrujte se a začněte rezervovat</p>
+            </div>
+
+            <!-- Form -->
+            <div class="p-8">
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    <!-- Non-field errors -->
+                    {% if form.non_field_errors %}
+                    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                        <div class="flex items-start">
+                            <i class="fas fa-exclamation-circle mt-0.5 mr-3"></i>
+                            <div>
+                                {% for error in form.non_field_errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Username -->
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Uživatelské jméno <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text"
+                                   name="username"
+                                   id="{{ form.username.id_for_label }}"
+                                   value="{{ form.username.value|default:'' }}"
+                                   class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none {% if form.username.errors %}border-red-500{% endif %}"
+                                   placeholder="Zvolte uživatelské jméno"
+                                   required
+                                   autofocus>
+                        </div>
+                        {% if form.username.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.username.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Pouze písmena, čísla a znaky @/./+/-/_</p>
+                    </div>
+
+                    <!-- Name fields (side by side) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                Jméno
+                            </label>
+                            <input type="text"
+                                   name="first_name"
+                                   id="{{ form.first_name.id_for_label }}"
+                                   value="{{ form.first_name.value|default:'' }}"
+                                   class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none"
+                                   placeholder="Jan">
+                        </div>
+                        <div>
+                            <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                Příjmení
+                            </label>
+                            <input type="text"
+                                   name="last_name"
+                                   id="{{ form.last_name.id_for_label }}"
+                                   value="{{ form.last_name.value|default:'' }}"
+                                   class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none"
+                                   placeholder="Novák">
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            E-mailová adresa <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fas fa-envelope text-gray-400"></i>
+                            </div>
+                            <input type="email"
+                                   name="email"
+                                   id="{{ form.email.id_for_label }}"
+                                   value="{{ form.email.value|default:'' }}"
+                                   class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none {% if form.email.errors %}border-red-500{% endif %}"
+                                   placeholder="vas@email.cz"
+                                   required>
+                        </div>
+                        {% if form.email.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.email.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password -->
+                    <div x-data="{ showPassword: false }">
+                        <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Heslo <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input :type="showPassword ? 'text' : 'password'"
+                                   name="password1"
+                                   id="{{ form.password1.id_for_label }}"
+                                   class="w-full pl-11 pr-12 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none {% if form.password1.errors %}border-red-500{% endif %}"
+                                   placeholder="Zadejte heslo"
+                                   required>
+                            <button type="button"
+                                    @click="showPassword = !showPassword"
+                                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600">
+                                <i class="fas" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.password1.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Minimálně 8 znaků, ne jen čísla</p>
+                    </div>
+
+                    <!-- Password confirm -->
+                    <div x-data="{ showPassword: false }">
+                        <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Potvrdit heslo <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input :type="showPassword ? 'text' : 'password'"
+                                   name="password2"
+                                   id="{{ form.password2.id_for_label }}"
+                                   class="w-full pl-11 pr-12 py-3 rounded-xl border border-gray-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-smooth outline-none {% if form.password2.errors %}border-red-500{% endif %}"
+                                   placeholder="Zadejte heslo znovu"
+                                   required>
+                            <button type="button"
+                                    @click="showPassword = !showPassword"
+                                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600">
+                                <i class="fas" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                        <p class="mt-2 text-sm text-red-600">
+                            {% for error in form.password2.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit"
+                            class="w-full py-3 px-6 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 focus:ring-4 focus:ring-brand-500/30 transition-smooth">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Vytvořit účet
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-white text-gray-500">Už máte účet?</span>
+                    </div>
+                </div>
+
+                <!-- Login link -->
+                <a href="{% url 'login' %}"
+                   class="flex items-center justify-center w-full py-3 px-6 rounded-xl border-2 border-brand-600 text-brand-600 font-semibold hover:bg-brand-50 transition-smooth">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Přihlásit se
+                </a>
+            </div>
+        </div>
+
+        <!-- Back to home -->
+        <p class="text-center mt-6">
+            <a href="{% url 'home' %}" class="text-gray-500 hover:text-brand-600 transition-smooth">
+                <i class="fas fa-arrow-left mr-1"></i>
+                Zpět na úvodní stránku
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

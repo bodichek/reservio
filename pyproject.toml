@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "padel-tenis"
+version = "0.1.0"
+description = "Rezervační systém pro sportoviště"
+authors = ["Tvoje Jméno <email@example.com>"]
+readme = "README.md"
+packages = [{ include = "reservations" }]
+
+[tool.poetry.dependencies]
+python = "^3.13"
+django = "^5.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

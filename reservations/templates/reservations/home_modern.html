@@ -1,0 +1,128 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}{{ brand_name|default:"Reservio" }} - Rezervace kurtů{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 text-white mb-12">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"30\" height=\"30\" viewBox=\"0 0 30 30\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cpath d=\"M1.22676 0C1.91374 0 2.45351 0.539773 2.45351 1.22676C2.45351 1.91374 1.91374 2.45351 1.22676 2.45351C0.539773 2.45351 0 1.91374 0 1.22676C0 0.539773 0.539773 0 1.22676 0Z\" fill=\"rgba(255,255,255,0.07)\"%3E%3C/path%3E%3C/svg%3E')] opacity-50"></div>
+
+    <div class="relative px-8 py-16 md:py-24 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">
+            Rezervujte si kurt online
+        </h1>
+        <p class="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+            Rychlá a jednoduchá rezervace sportovních kurtů. Vyberte si čas, který vám vyhovuje.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'weekly_view' %}"
+               class="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-brand-600 font-semibold hover:bg-brand-50 transition-smooth shadow-lg hover:shadow-xl">
+                <i class="fas fa-calendar-alt mr-2"></i>
+                Zobrazit dostupnost
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'make_reservation' %}"
+                   class="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-brand-500 text-white font-semibold hover:bg-brand-400 transition-smooth ring-2 ring-white/20">
+                    <i class="fas fa-plus mr-2"></i>
+                    Nová rezervace
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}"
+                   class="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-brand-500 text-white font-semibold hover:bg-brand-400 transition-smooth ring-2 ring-white/20">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Registrovat se
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Courts Grid -->
+<div class="mb-12">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-900">Naše kurty</h2>
+        <a href="{% url 'weekly_view' %}" class="text-brand-600 hover:text-brand-700 font-medium transition-smooth">
+            Zobrazit všechny <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for court in courts %}
+        <div class="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-smooth overflow-hidden border border-gray-100">
+            <div class="h-32 bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
+                <i class="fas fa-table-tennis text-white/30 text-6xl group-hover:scale-110 transition-smooth"></i>
+            </div>
+            <div class="p-5">
+                <h3 class="font-semibold text-lg text-gray-900 mb-2">{{ court.name }}</h3>
+                <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+                    {{ court.description|default:"Profesionální kurt pro vaši hru" }}
+                </p>
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+                                 {% if court.is_active %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+                        {% if court.is_active %}
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                            Dostupný
+                        {% else %}
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5"></span>
+                            Nedostupný
+                        {% endif %}
+                    </span>
+                    <a href="{% url 'weekly_view' %}?court={{ court.id }}"
+                       class="text-brand-600 hover:text-brand-700 text-sm font-medium transition-smooth">
+                        Detail →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12 text-gray-500">
+            <i class="fas fa-table-tennis text-4xl mb-4 opacity-50"></i>
+            <p>Zatím nejsou k dispozici žádné kurty.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+    <div class="text-center p-6">
+        <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-bolt text-2xl"></i>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">Rychlá rezervace</h3>
+        <p class="text-gray-500">Rezervujte kurt během pár kliknutí. Žádné čekání, žádné komplikace.</p>
+    </div>
+    <div class="text-center p-6">
+        <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-calendar-check text-2xl"></i>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">Přehled v reálném čase</h3>
+        <p class="text-gray-500">Sledujte dostupnost kurtů online a vyberte si ideální čas.</p>
+    </div>
+    <div class="text-center p-6">
+        <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-mobile-alt text-2xl"></i>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">Mobilní přístup</h3>
+        <p class="text-gray-500">Spravujte své rezervace odkudkoliv z mobilního telefonu.</p>
+    </div>
+</div>
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<div class="bg-gray-900 rounded-3xl p-8 md:p-12 text-center">
+    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">
+        Připraveni začít?
+    </h2>
+    <p class="text-gray-400 mb-8 max-w-xl mx-auto">
+        Zaregistrujte se zdarma a začněte rezervovat kurty ještě dnes.
+    </p>
+    <a href="{% url 'register' %}"
+       class="inline-flex items-center px-8 py-4 rounded-xl bg-brand-500 text-white font-semibold hover:bg-brand-400 transition-smooth">
+        <i class="fas fa-rocket mr-2"></i>
+        Vytvořit účet zdarma
+    </a>
+</div>
+{% endif %}
+{% endblock %}

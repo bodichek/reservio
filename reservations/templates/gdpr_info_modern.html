@@ -1,0 +1,181 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}GDPR Informace - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <div class="w-20 h-20 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-user-shield text-3xl"></i>
+        </div>
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Informace o zpracování osobních údajů</h1>
+        <p class="text-gray-500">v souladu s GDPR</p>
+    </div>
+
+    <!-- Content -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12">
+        <div class="prose prose-lg max-w-none text-gray-700">
+
+            <div class="p-5 rounded-xl bg-blue-50 border border-blue-200 mb-8">
+                <p class="text-blue-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    V souladu s Nařízením Evropského parlamentu a Rady (EU) 2016/679 (dále jen „GDPR") si Vás dovolujeme informovat o způsobu a rozsahu zpracování Vašich osobních údajů.
+                </p>
+            </div>
+
+            <section class="mb-10">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-building text-brand-500 mr-3"></i>
+                    Kdo je správcem údajů?
+                </h2>
+                <div class="bg-gray-50 rounded-xl p-5">
+                    <p class="font-semibold text-gray-900 text-lg mb-2">{{ brand_company_name|default:brand_name|default:"Provozovatel" }}</p>
+                    <p class="text-gray-600 flex items-center">
+                        <i class="fas fa-envelope w-5 text-brand-500"></i>
+                        <span class="ml-2">{{ brand_email|default:"info@example.com" }}</span>
+                    </p>
+                </div>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-database text-brand-500 mr-3"></i>
+                    Jaké údaje zpracováváme?
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-user text-brand-500 w-6"></i>
+                        <span class="ml-3">Jméno a příjmení</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-envelope text-brand-500 w-6"></i>
+                        <span class="ml-3">E-mailová adresa</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-phone text-brand-500 w-6"></i>
+                        <span class="ml-3">Telefon (volitelně)</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-globe text-brand-500 w-6"></i>
+                        <span class="ml-3">IP adresa a info o zařízení</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-calendar text-brand-500 w-6"></i>
+                        <span class="ml-3">Rezervační údaje</span>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <i class="fas fa-key text-brand-500 w-6"></i>
+                        <span class="ml-3">Přihlašovací údaje (šifrováno)</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-bullseye text-brand-500 mr-3"></i>
+                    Za jakým účelem?
+                </h2>
+                <ul class="space-y-3">
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <span>Registrace a vedení uživatelského účtu</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <span>Vytváření a správa rezervací</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <span>Notifikace o rezervacích</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <span>Ochrana systému a zajištění bezpečnosti</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <span>Plnění zákonných povinností</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-hand-holding-heart text-brand-500 mr-3"></i>
+                    Jaká máte práva?
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl border border-gray-200 hover:border-brand-300 transition-smooth">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-eye text-brand-500 mr-2"></i>
+                            <span class="font-medium text-gray-900">Přístup ke svým údajům</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Můžete požádat o kopii svých údajů</p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-gray-200 hover:border-brand-300 transition-smooth">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-edit text-brand-500 mr-2"></i>
+                            <span class="font-medium text-gray-900">Oprava nebo doplnění</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Můžete požádat o opravu nepřesností</p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-gray-200 hover:border-brand-300 transition-smooth">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-trash text-brand-500 mr-2"></i>
+                            <span class="font-medium text-gray-900">Výmaz (právo být zapomenut)</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Můžete požádat o smazání údajů</p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-gray-200 hover:border-brand-300 transition-smooth">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-download text-brand-500 mr-2"></i>
+                            <span class="font-medium text-gray-900">Přenositelnost údajů</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Můžete získat své údaje v přenosném formátu</p>
+                    </div>
+                </div>
+                <p class="mt-6 p-4 rounded-xl bg-gray-50">
+                    <i class="fas fa-gavel text-brand-500 mr-2"></i>
+                    Máte právo podat stížnost u <a href="https://www.uoou.cz/" target="_blank" class="text-brand-600 font-medium hover:underline">Úřadu pro ochranu osobních údajů</a>.
+                </p>
+            </section>
+
+            <section class="mb-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-shield-alt text-brand-500 mr-3"></i>
+                    Zabezpečení dat
+                </h2>
+                <p class="mb-4">
+                    Vaše data chráníme pomocí moderních bezpečnostních technologií:
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <span class="px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm flex items-center">
+                        <i class="fas fa-lock mr-2"></i>Šifrování hesel
+                    </span>
+                    <span class="px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm flex items-center">
+                        <i class="fas fa-certificate mr-2"></i>Zabezpečený přenos (SSL)
+                    </span>
+                    <span class="px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm flex items-center">
+                        <i class="fas fa-server mr-2"></i>Bezpečný hosting
+                    </span>
+                </div>
+            </section>
+
+            <div class="mt-10 pt-6 border-t border-gray-200 text-center text-gray-500 text-sm">
+                <i class="fas fa-calendar-alt mr-2"></i>
+                Aktualizováno: únor 2026
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Back link -->
+    <div class="mt-8 text-center">
+        <a href="{% url 'home' %}" class="text-gray-500 hover:text-brand-600 transition-smooth">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Zpět na úvodní stránku
+        </a>
+    </div>
+</div>
+{% endblock %}

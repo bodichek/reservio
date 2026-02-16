@@ -1,0 +1,106 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}Správa kurtů - {{ brand_name|default:"Reservio" }}{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Správa kurtů</h1>
+        <p class="text-gray-500 mt-1">Přidávání a správa sportovních kurtů</p>
+    </div>
+    <a href="{% url 'admin_court_create' %}"
+       class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition-smooth shadow-lg shadow-brand-500/25">
+        <i class="fas fa-plus mr-2"></i>
+        Přidat kurt
+    </a>
+</div>
+
+<!-- Courts Table/Grid -->
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    {% if courts %}
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-900 text-white">
+                <tr>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Název</th>
+                    <th class="text-left py-3 px-6 text-sm font-semibold">Popis</th>
+                    <th class="text-center py-3 px-6 text-sm font-semibold">Stav</th>
+                    <th class="text-center py-3 px-6 text-sm font-semibold">Rezervace</th>
+                    <th class="text-right py-3 px-6 text-sm font-semibold">Akce</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for court in courts %}
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-4 px-6">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center mr-3">
+                                <i class="fas fa-table-tennis"></i>
+                            </div>
+                            <span class="font-semibold text-gray-900">{{ court.name }}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-gray-600">{{ court.description|default:"-"|truncatechars:50 }}</td>
+                    <td class="py-4 px-6 text-center">
+                        {% if court.is_active %}
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                            Aktivní
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5"></span>
+                            Neaktivní
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <span class="px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-sm font-medium">
+                            {{ court.reservation_set.count }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'admin_court_edit' court.id %}"
+                               class="p-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-brand-500 hover:text-brand-600 transition-smooth"
+                               title="Upravit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'admin_court_delete' court.id %}"
+                               class="p-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-red-50 hover:border-red-500 hover:text-red-600 transition-smooth"
+                               title="Smazat">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="p-12 text-center">
+        <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-th-large text-gray-400 text-2xl"></i>
+        </div>
+        <h3 class="font-medium text-gray-900 mb-2">Žádné kurty</h3>
+        <p class="text-gray-500 mb-6">Zatím nejsou žádné kurty v systému.</p>
+        <a href="{% url 'admin_court_create' %}"
+           class="inline-flex items-center px-6 py-3 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-smooth">
+            <i class="fas fa-plus mr-2"></i>
+            Přidat první kurt
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Back link -->
+<div class="mt-6">
+    <a href="{% url 'admin_reservations' %}" class="text-gray-500 hover:text-brand-600 transition-smooth">
+        <i class="fas fa-arrow-left mr-2"></i>
+        Zpět na rezervace
+    </a>
+</div>
+{% endblock %}
